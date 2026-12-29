@@ -28,11 +28,8 @@ jobs:
           YES24_API_KEY: ${{ secrets.YES24_API_KEY }}
       - name: 블로그용 그림 만들기
         run: node scripts/picture.mjs
-      - name: 네이버 블로그용 예시 만들기 (/demo/)
-        run: node scripts/demo.mjs
-        continue-on-error: true
-        env:
-          YES24_API_KEY: ${{ secrets.YES24_API_KEY }}
+      - name: 네이버 위젯과 고정글 그림 만들기
+        run: node scripts/naver.mjs
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
