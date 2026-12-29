@@ -6,7 +6,8 @@ import { chromium } from "playwright-core";
 import { api, search, sleep, https } from "./build.mjs";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt() + ";");
-const writer = s => String(s ?? "").split(/[\/,|]/)[0].replace(/\s*(저|지음|글|편저|공저)\s*$/, "").trim();
+const writer = s => String(s ?? "").split(/[\/,|]/)[0].replace(/\s*(저|지음|글|편저|공저|원저|원)\s*$/, "").trim();
+const short = s => String(s ?? "").replace(/\s*[(\[][^()\[\]]*[)\]]\s*$/, "").trim() || s; // 제목 끝의 "(개정판)" 같은 표시는 뺀다
 const tones = [["#2f4858", "#eef1ee"], ["#c9573f", "#fff3e6"], ["#d9dcd8", "#22303a"], ["#8d3b46", "#fbe9dc"], ["#57636b", "#f4f4f0"]];
 
 export async function top10() {
@@ -20,7 +21,7 @@ export async function top10() {
   for (const [i, x] of items.entries()) {
     let size = x.length;
     if (!size && x.isbn13) { size = (await search(x.isbn13)).find(y => y.itemId === x.itemId)?.length; await sleep(150); }
-    books.push({ rank: i + 1, title: x.title, author: writer(x.author), publisher: x.publisher, link: https(x.link), side: https(x.sideCover), mm: size || 0 });
+    books.push({ rank: i + 1, title: short(x.title), author: writer(x.author), publisher: x.publisher, link: https(x.link), side: https(x.sideCover), mm: size || 0 });
     console.log(`${i + 1}위 ${x.title} / ${writer(x.author)}`);
   }
   return { category: cat.categoryFullPath || cat.categoryName, date: data.meta?.pubDate ?? new Date().toISOString(), books };
@@ -53,7 +54,7 @@ export async function render(browserPage, books, out) {
   }).join("");
   await page.setViewportSize({ width: 1000, height: 900 });
   await page.setContent(`<!DOCTYPE html>${fonts}<style>*{box-sizing:border-box}body{margin:0;background:#fff;color:#33200f;font-family:"IBM Plex Sans KR","Noto Sans CJK KR",sans-serif}
-.s{width:1000px;padding:14px 14px 26px;background:#fff}.lie{position:relative;overflow:hidden;border-radius:7px 5px 5px 7px;box-shadow:12px 0 14px -6px rgb(40 20 5/.35)}
+.s{width:1000px;padding:14px 14px 26px;background:#fff}.lie{position:relative;overflow:hidden;border-radius:7px 5px 5px 7px;box-shadow:0 0 0 1px rgb(60 30 10/.16),12px 0 14px -6px rgb(40 20 5/.35)}
 .lie img{position:absolute;left:0;transform-origin:0 0;transform:rotate(-90deg)}.lie::after{content:"";position:absolute;inset:0;background:linear-gradient(rgb(255 255 255/.2),transparent 24%,transparent 72%,rgb(40 15 0/.24))}
 .lie em{position:absolute;inset:0 40px;display:flex;align-items:center;font:700 34px "Gowun Batang","Noto Serif CJK KR",serif;white-space:nowrap}
 .pl{height:88px;padding:0 28px;display:flex;align-items:center;gap:26px;border-radius:4px;background:${wood};box-shadow:0 10px 14px rgb(40 20 5/.24)}
@@ -92,7 +93,7 @@ export async function render(browserPage, books, out) {
   await page.setViewportSize({ width: W, height: Math.max(600, lay.H) });
   await page.setContent(`<!DOCTYPE html>${fonts}<style>*{box-sizing:border-box}body{margin:0}#w{position:relative;width:${W}px;height:${lay.H}px;background:#d2a273;box-shadow:inset 2px 0 #e6bf94,inset -2px 0 #a87649,inset 0 3px #e6bf94,inset 0 -2px #a87649}
 .c{position:absolute;left:${side}px;right:${side}px;background:linear-gradient(rgb(35 15 0/.5),rgb(35 15 0/.1) 22px,transparent 60px),#b98a5c}.b{position:absolute;left:0;right:0;height:${board}px;border-top:2px solid #e6bf94;box-shadow:inset 0 -2px #a87649}
-.k{position:absolute;border-radius:2px 2px 1px 1px;overflow:hidden;box-shadow:3px 0 5px rgb(30 12 0/.45)}.k img{width:100%;height:100%;display:block}.k::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgb(255 255 255/.18),transparent 24%,transparent 74%,rgb(40 15 0/.25))}
+.k{position:absolute;border-radius:2px 2px 1px 1px;overflow:hidden;box-shadow:0 0 0 .5px rgb(60 30 10/.3),3px 0 5px rgb(30 12 0/.45)}.k img{width:100%;height:100%;display:block}.k::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgb(255 255 255/.18),transparent 24%,transparent 74%,rgb(40 15 0/.25))}
 .k em{position:absolute;inset:10px 0;writing-mode:vertical-rl;margin:auto;font:700 10px "Gowun Batang","Noto Serif CJK KR",serif;white-space:nowrap;display:flex;align-items:center}</style><div id="w">${shelves}</div>`, { waitUntil: "load" });
   await page.evaluate(() => document.fonts.ready);
   await page.locator("#w").screenshot({ path: `${out}/widget.png` });
