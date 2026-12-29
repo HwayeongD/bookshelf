@@ -1,0 +1,7 @@
+{
+  "name": "bookshelf",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node scripts/build.mjs", "picture": "node scripts/picture.mjs" },
+  "dependencies": { "playwright-core": "1.66.1" }
+}

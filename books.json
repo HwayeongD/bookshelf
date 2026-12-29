@@ -1,0 +1,16 @@
+[
+  {
+    "title": "여기는 커스터드, 특별한 도시락을 팝니다",
+    "author": "가토 겐",
+    "translator": "양지윤",
+    "publisher": "필름",
+    "pages": 296,
+    "kind": "문학",
+    "done": false,
+    "review": "",
+    "spine": ["여기는 커스터드", "특별한 도시락을 팝니다"],
+    "color": "#f3cf67",
+    "ink": "#4b2b16",
+    "cap": "#8f4d20"
+  }
+]

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>나의 책장</title>
+<meta name="description" content="읽고 있는 책과 다 읽은 책을 꽂아 둔 책장. 책을 누르면 독후감으로 이동합니다.">
+<meta property="og:title" content="나의 책장">
+<meta property="og:description" content="책을 누르면 독후감으로 이동합니다.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://hwayeongd.github.io/bookshelf/shelf.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--wall:light-dark(#ffffff,#1d1a19);--ink:light-dark(#2a1d15,#f1e8df);--soft:light-dark(#6d5a4d,#b5a496);
+--wood:light-dark(#d2a273,#7b5638);--woodhi:light-dark(#e6bf94,#94694a);--woodlo:light-dark(#a87649,#533722);
+--back:light-dark(#b98a5c,#4a3121);--floor:light-dark(#3b2a20,#120e0c);--red:#d8412f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--floor);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR",sans-serif;overflow-x:clip;word-break:keep-all}
+.in{width:min(1080px,100% - 32px);margin-inline:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.room{background:linear-gradient(var(--wall) calc(100% - 26px),var(--floor) 0);padding-top:clamp(28px,5vw,52px)}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;padding-inline:10px}
+.head div{padding-bottom:26px}
+h1{margin:0;font:700 clamp(32px,6vw,46px)/1.1 "Gowun Batang","Nanum Myeongjo","Noto Serif CJK KR",serif;letter-spacing:-.02em}
+.head p{margin:10px 0 0;color:var(--soft)}
+.head svg{flex:none;width:clamp(150px,30vw,262px);height:auto;display:block;overflow:visible}
+.glow{opacity:light-dark(0,1);display:none}
+:root[data-theme=dark] .glow{display:block}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .glow{display:block}}
+
+.case{position:relative;filter:drop-shadow(0 14px 12px rgb(30 15 5/.28))}
+.top,.side,.board{background-color:var(--wood);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='120'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.008 .35' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .17 0 0 0 0 .06 .9 0 0 0 -.36'/%3E%3C/filter%3E%3Crect width='600' height='120' filter='url(%23g)'/%3E%3C/svg%3E")}
+.top{height:24px;margin-inline:-8px;border-radius:3px 3px 1px 1px;border-top:3px solid var(--woodhi);box-shadow:inset 0 -3px 0 var(--woodlo)}
+.body{display:grid;grid-template-columns:20px minmax(0,1fr) 20px}
+.side{background-size:900px 60px;box-shadow:inset 2px 0 0 var(--woodhi),inset -3px 0 0 var(--woodlo)}
+.cell{position:relative;height:372px;padding:0 12px;display:flex;align-items:flex-end;gap:1px;background:
+ linear-gradient(rgb(35 15 0/.5),rgb(35 15 0/.12) 34px,transparent 90px),
+ linear-gradient(90deg,rgb(35 15 0/.42),transparent 56px),
+ repeating-linear-gradient(90deg,transparent 0 118px,rgb(50 25 5/.26) 118px 120px),var(--back)}
+.board{height:19px;border-top:3px solid var(--woodhi);box-shadow:inset 0 -3px 0 var(--woodlo)}
+.feet{display:flex;justify-content:space-between;padding-inline:26px}
+.feet i{width:20px;height:24px;background:var(--woodlo);clip-path:polygon(0 0,100% 0,80% 100%,20% 100%)}
+.prop{flex:none;display:block;height:auto;filter:drop-shadow(9px 2px 5px rgb(30 12 0/.42))}
+
+.book{all:unset;box-sizing:border-box;position:relative;flex:none;cursor:pointer;transition:transform .22s ease;color:var(--i);-webkit-tap-highlight-color:transparent}
+.book:hover,.book:focus-visible{transform:translateY(-12px)}
+.book:focus-visible .sp{outline:3px solid #fff;outline-offset:2px}
+.sp{position:absolute;inset:0;border-radius:4px 4px 2px 2px;overflow:hidden;background:var(--c);box-shadow:9px 0 12px -3px rgb(30 12 0/.5)}
+.sp::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgb(255 255 255/.1),rgb(255 255 255/.34) 12%,transparent 34%,transparent 62%,rgb(40 15 0/.26));border-top:1px solid rgb(255 255 255/.35)}
+.cap{position:absolute;inset:0 0 auto;width:100%;height:36px}
+.band{position:absolute;inset:16px 0 auto;height:5px;background:var(--i);opacity:.55}
+.tt{position:absolute;inset:48px 0 34px;display:flex;flex-direction:row-reverse;justify-content:center;gap:3px;font-family:var(--f);line-height:1}
+.tt b,.tt span{font-weight:700;text-align:center}
+.tt b+span{padding-top:22px}
+.tt i{display:block;font-style:normal;height:1.06em;line-height:1.06}.tt i.sp0{height:.38em}
+.real .sp{background:#d9cfc2}
+.real img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.real .sp::after{background:linear-gradient(90deg,rgb(255 255 255/.16),transparent 22%,transparent 74%,rgb(40 15 0/.22));border:0}
+#tip{position:absolute;z-index:3;max-width:min(300px,90%);padding:7px 12px;border-radius:4px;background:#2a1d15;color:#fff6ec;font-size:14px;line-height:1.4;pointer-events:none;box-shadow:0 4px 12px rgb(20 8 0/.35)}
+#tip[hidden]{display:none}
+.src{display:none}.src[hidden]{display:none!important}
+.pic{--floor:#fff}.pic .room{padding-bottom:6px}
+.pic .src{display:block;margin:4px 10px 0;text-align:right;font-size:13px;color:#6d5a4d}
+.au{position:absolute;inset:auto 0 10px;text-align:center;font:500 12px/1 "IBM Plex Sans KR","Noto Sans CJK KR",sans-serif;letter-spacing:-.03em;white-space:nowrap}
+.mark{position:absolute;top:-17px;left:58%;width:11px;height:30px;background:linear-gradient(90deg,#ee5a45,var(--red));border-radius:1px 1px 0 0}
+</style>
+<main class="room">
+ <div class="in">
+  <header class="head">
+   <div><h1>나의 책장</h1><p>책을 누르면 독후감으로 이동합니다.</p></div>
+   <svg viewBox="0 0 262 190" role="img" aria-label="책장 위에 놓인 화분과 스탠드">
+    <defs>
+     <radialGradient id="lg"><stop offset="0" stop-color="#ffd98a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient>
+     <linearGradient id="sh" x1="0" x2="1"><stop offset="0" stop-color="#f7dc8d"/><stop offset="1" stop-color="#dba93f"/></linearGradient>
+     <linearGradient id="pot" x1="0" x2="1"><stop offset="0" stop-color="#f3f1ec"/><stop offset="1" stop-color="#c4beb4"/></linearGradient>
+    </defs>
+    <circle class="glow" cx="196" cy="92" r="130" fill="url(#lg)"/>
+    <g>
+     <g fill="none" stroke="#3f6b45" stroke-width="3" stroke-linecap="round"><path d="M62 140C60 108 50 84 34 64M64 140C66 100 70 70 78 38M66 140C76 112 92 96 110 86M60 140C48 122 34 112 16 108"/></g>
+     <g fill="#5b8f5e"><path d="M34 66C14 60 8 42 12 26 30 30 42 46 34 66Z"/><path d="M78 40C64 26 66 10 76 0 90 12 92 28 78 40Z"/><path d="M108 88C108 68 122 58 138 58 138 76 126 88 108 88Z"/><path d="M18 109C2 116-10 108-16 96 0 90 14 96 18 109Z"/></g>
+     <g fill="#3f6b45"><path d="M46 88C28 92 16 82 12 70 30 66 44 72 46 88Z"/><path d="M70 74C84 68 98 72 104 82 92 92 76 90 70 74Z"/><path d="M34 66C30 52 24 40 12 26 30 30 42 46 34 66Z"/><path d="M78 40C82 26 80 12 76 0 90 12 92 28 78 40Z"/><path d="M58 112C44 104 42 90 46 80 60 86 66 98 58 112Z"/></g>
+     <path d="M30 138H96L88 184C87 188 84 190 80 190H46C42 190 39 188 38 184Z" fill="url(#pot)"/><path d="M26 132H100V144H26Z" fill="#faf8f4"/><path d="M78 144H98L90 184C89 188 86 190 82 190H72Z" fill="#8f877b" opacity=".25"/>
+    </g>
+    <g><path d="M193 78H199V182H193Z" fill="#6b4a32"/><path d="M168 190C168 182 180 179 196 179S224 182 224 190Z" fill="#6b4a32"/><path d="M168 24H224L246 92H146Z" fill="url(#sh)"/><path d="M206 24H224L246 92H214Z" fill="#b57f22" opacity=".28"/><path d="M146 92H246V96H146Z" fill="#fff0c4"/></g>
+   </svg>
+  </header>
+  <div class="case" id="case">
+   <div class="top"></div>
+   <div id="rows"></div>
+   <div class="feet"><i></i><i></i></div>
+   <div id="tip" hidden></div>
+  </div>
+  <p class="src" id="src" hidden>책등 이미지 제공: 예스24</p>
+ </div>
+</main>
+
+<style>
+.list{flex:1;background:var(--floor);color:#f6ede4;padding:30px 0 40px}
+.list ul{list-style:none;margin:0;padding:0}
+.list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 28px;align-items:center;padding:16px 10px;border-top:1px solid rgb(255 240 225/.16);scroll-margin:40vh}
+.list li:first-child{border-top:0}
+.list li:focus{outline:2px solid #f3cf67;outline-offset:-2px;border-radius:4px}
+.list b{display:block;font:700 clamp(18px,3vw,22px)/1.4 "Gowun Batang","Noto Serif CJK KR",serif;text-wrap:balance}
+.list span{color:#cbb9aa;font-size:15px}
+.list li>div{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px}
+.list a{display:inline-flex;align-items:center;min-height:44px;color:#f6ede4;text-underline-offset:4px}
+.list a.go{padding:0 18px;border-radius:4px;background:#f3cf67;color:#2a1d15;font-weight:600;text-decoration:none}
+.list a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.list i{font-style:normal;font-weight:600;border-left:10px solid var(--red);padding-left:11px;line-height:1.7}
+.list i.wait{border:0;padding:0;font-weight:400;color:#cbb9aa}
+.list p{margin:22px 10px 0;font-size:14px;color:#cbb9aa}.list p a{min-height:0;color:inherit}
+.pic .list{display:none}
+@media(max-width:560px){.list li{grid-template-columns:minmax(0,1fr)}.head p{font-size:15px}}
+</style>
+<section class="list" aria-label="꽂아 둔 책"><div class="in"><ul id="list"></ul><p id="credit" hidden>도서 정보와 책등 이미지 제공: <a href="https://www.yes24.com">예스24</a></p></div></section>
+
+<script type="module">
+const PX=1.5; // 책장의 1mm 를 화면에서 몇 px 로 그릴지
+const tones={문학:[["#c9573f","#fff3e6"],["#f0e3cd","#5a3320"],["#e59a6b","#40200f"],["#8d3b46","#fbe9dc"],["#e8b7a6","#4d2320"]],
+ 인문:[["#2f4858","#eef1ee"],["#d9dcd8","#22303a"],["#57636b","#f4f4f0"],["#1f2a36","#dfe6ea"],["#8fa3a8","#17242b"]]};
+const fonts={문학:'"Gowun Batang","Noto Serif CJK KR",serif',인문:'"IBM Plex Sans KR","Noto Sans CJK KR",sans-serif'};
+const props=[
+ `<svg class="prop" width="86" viewBox="0 0 96 130" role="img" aria-label="도자기 고양이"><path d="M70 120C92 122 96 104 84 92" fill="none" stroke="#ddd6cb" stroke-width="9" stroke-linecap="round"/><path d="M45 130C12 130 8 102 19 80 25 64 34 56 45 56 58 56 66 66 71 80 80 106 76 130 45 130Z" fill="#f8f5ef"/><path d="M52 57C62 60 67 69 71 80 80 106 76 130 46 130 66 118 66 82 52 57Z" fill="#d5cdc0"/><path d="M25 34 25 7 42 21ZM65 34 65 7 48 21Z" fill="#f8f5ef"/><path d="M65 34 65 7 56 14Z" fill="#d5cdc0"/><ellipse cx="45" cy="40" rx="24" ry="21" fill="#f8f5ef"/><path d="M54 21C74 28 74 54 52 60 62 50 62 32 54 21Z" fill="#d5cdc0"/><path d="M31 40Q35 45 39 40M50 40Q54 45 58 40M42 48Q45 51 48 48" fill="none" stroke="#4b3a2e" stroke-width="2.2" stroke-linecap="round"/><path d="M38 129V108M50 129V108" stroke="#d5cdc0" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+ `<svg class="prop" width="190" viewBox="0 0 190 120" role="img" aria-label="바구니와 접어 둔 담요"><path d="M22 52C20 22 46 14 74 20 100 6 150 10 166 34 172 42 170 52 168 56H22Z" fill="#7f94a3"/><path d="M74 20C96 26 104 40 104 56H168C170 52 172 42 166 34 150 10 100 6 74 20Z" fill="#647a8a"/><path d="M8 48H182L170 112C169 117 166 120 160 120H30C24 120 21 117 20 112Z" fill="#dcb87c"/><path d="M12 66H178M15 84H175M18 102H172" stroke="#a97f45" stroke-width="3"/><path d="M34 50 42 118M62 50 66 118M95 50V118M128 50 124 118M156 50 148 118" stroke="#a97f45" stroke-width="3" opacity=".65"/><path d="M130 48H182L170 112C169 117 166 120 160 120H124Z" fill="#6b4215" opacity=".2"/><path d="M4 44H186V56H4Z" fill="#ebcb93"/></svg>`
+];
+const propW=[86,190],gap=1,$=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt()+";");
+const web=u=>/^https:\/\//.test(u??"")?u:"";
+if(new URLSearchParams(location.search).has("picture"))document.documentElement.classList.add("pic");
+
+// 예스24에 책등이 없으면 넓적한 대체 이미지가 오므로, 비율로 진짜 책등만 고른다.
+const side=u=>new Promise(ok=>{if(!u)return ok(null);const m=new Image(),t=setTimeout(()=>ok(null),8000);
+ m.onload=()=>{clearTimeout(t);const r=m.naturalWidth/m.naturalHeight;ok(m.naturalHeight>=80&&r<.42?r:null)};m.onerror=()=>{clearTimeout(t);ok(null)};m.src=u});
+
+const len=s=>[...s].reduce((n,x)=>n+(x===" "?.38:1.06),0);
+const shape=async(b,i)=>{
+ const y=b.yes24||{},img=y.side||"",r=await side(img);
+ if(r){const h=Math.round(Math.min(228,Math.max(150,y.height||205))*PX);return{...b,img,h,w:Math.max(14,Math.round(h*r))}}
+ const k=tones[b.kind]?b.kind:"문학",[c,ink]=tones[k][i%5],parts=b.spine||b.title.split(/\s*[,:]\s*|\s+-\s+/).slice(0,2);
+ const h=Math.round((y.height?Math.min(228,Math.max(150,y.height)):[200,210,193,206,197][(i*3)%5])*PX);
+ const big=Math.min(24,(h-84)/len(parts[0])),small=parts[1]?Math.min(15,(h-108)/len(parts[1])):0;
+ return{...b,k,parts,h,big,small,w:Math.max(Math.round(18+(b.pages||250)*.09),Math.ceil(big+small+(small?16:14))),c:b.color||c,ink:b.ink||ink};
+};
+const col=s=>[...s].map(x=>x===" "?'<i class="sp0"></i>':`<i>${esc(x)}</i>`).join("");
+const spine=(b,i)=>{
+ const u=web(b.review),tag=u?"a":"button",at=u?`href="${esc(u)}"`:'type="button"',label=`${b.title}, ${b.author}${u?", 독후감 읽기":b.done?"":", 읽는 중"}`;
+ const mark=b.done?"":'<i class="mark"></i>';
+ if(b.img)return`<${tag} class="book real" ${at} data-i="${i}" aria-label="${esc(label)}" style="width:${b.w}px;height:${b.h}px">${mark}<span class="sp"><img src="${esc(b.img)}" alt=""></span></${tag}>`;
+ const cap=b.cap?`<svg class="cap" viewBox="0 0 60 36" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H60V20C56 20 55 31 50 31S45 22 40 22 35 27 30 27 25 19 19 19 14 34 9 34 4 23 0 23Z" fill="${esc(b.cap)}"/></svg>`:'<i class="band"></i>';
+ return`<${tag} class="book" ${at} data-i="${i}" aria-label="${esc(label)}" style="width:${b.w}px;height:${b.h}px;--c:${esc(b.c)};--i:${esc(b.ink)};--f:${esc(fonts[b.k])}">${mark}<span class="sp">${cap}<span class="tt"><b style="font-size:${b.big}px">${col(b.parts[0])}</b>${b.parts[1]?`<span style="font-size:${b.small}px">${col(b.parts[1])}</span>`:""}</span><span class="au">${esc(b.author)}</span></span></${tag}>`;
+};
+
+let books=[],drawn=0;
+const draw=()=>{
+ const room=$("case").clientWidth-64;
+ if(room===drawn||room<80)return;drawn=room;
+ const rows=[[]];let used=0;
+ books.forEach((b,i)=>{if(used+b.w>room){rows.push([]);used=0}rows.at(-1).push(i);used+=b.w+gap});
+ while(rows.length<2)rows.push([]);
+ $("rows").innerHTML=rows.map((r,n)=>{
+  const left=room-r.reduce((s,i)=>s+books[i].w+gap,0),p=n%2;
+  const obj=left>propW[p]+30?`<span style="margin-left:${r.length?"14px":"auto"};margin-right:${r.length?0:"clamp(0px,4vw,40px)"}">${props[p]}</span>`:"";
+  return`<div class="body"><div class="side"></div><div class="cell">${r.map(i=>spine(books[i],i)).join("")}${obj}</div><div class="side"></div></div><div class="board"></div>`;
+ }).join("");
+};
+const row=(b,i)=>{
+ const li=document.createElement("li"),t=document.createElement("div"),r=document.createElement("div"),add=(p,n,s,c)=>{const e=document.createElement(n);e.textContent=s;if(c)e.className=c;p.append(e);return e};
+ li.id="b"+i;li.tabIndex=-1;t.style.display="block";
+ add(t,"b",b.title);add(t,"span",[b.author,b.translator&&b.translator+" 옮김",b.publisher,b.pages&&b.pages+"쪽"].filter(Boolean).join(" · "));
+ const u=web(b.review);
+ if(!b.done)add(r,"i","읽는 중");
+ if(u)add(r,"a","독후감 읽기","go").href=u;else if(b.done)add(r,"i","독후감 준비 중","wait");
+ if(web(b.yes24?.link)){const a=add(r,"a","예스24");a.href=b.yes24.link;a.setAttribute("aria-label",b.title+" 예스24 상품 페이지")}
+ li.append(t,r);return li;
+};
+const tip=e=>{
+ const k=e.target.closest?.(".book"),t=$("tip");if(!k||e.pointerType==="touch"){t.hidden=true;return}
+ const b=books[+k.dataset.i],c=$("case").getBoundingClientRect(),q=k.getBoundingClientRect();
+ t.textContent=b.title;t.hidden=false;
+ t.style.left=Math.max(4,Math.min(c.width-t.offsetWidth-4,q.left-c.left+q.width/2-t.offsetWidth/2))+"px";t.style.top=q.top-c.top-t.offsetHeight-22+"px";
+};
+$("rows").addEventListener("pointerover",tip);$("rows").addEventListener("focusin",tip);
+$("rows").addEventListener("pointerleave",()=>$("tip").hidden=true);$("rows").addEventListener("focusout",()=>$("tip").hidden=true);
+$("rows").addEventListener("click",e=>{const k=e.target.closest("button.book");if(k){const li=$("b"+k.dataset.i);li.focus({preventScroll:true});li.scrollIntoView({block:"nearest"})}});
+
+draw();
+try{
+ const raw=await(await fetch("books.json",{cache:"no-cache"})).json();
+ books=await Promise.all(raw.map(shape));
+ $("list").replaceChildren(...books.map(row).reverse());
+ if(raw.some(b=>b.yes24))$("credit").hidden=false;
+ if(books.some(b=>b.img))$("src").hidden=false;
+ drawn=0;draw();
+}catch{$("list").innerHTML="<li><div>책 목록을 불러오지 못했어요. 새로고침해 주세요.</div></li>"}
+const ro=new ResizeObserver(draw);ro.observe($("case"));
+document.body.dataset.ready="1";
+</script>
+</body>
+</html>
