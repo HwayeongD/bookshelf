@@ -4,9 +4,9 @@ import { readFile, writeFile, cp, rm, mkdir } from "node:fs/promises";
 
 const API = process.env.YES24_API_BASE || "https://apis.yes24.com";
 const KEY = (process.env.YES24_API_KEY || "").trim();
-const sleep = ms => new Promise(r => setTimeout(r, ms));
+export const sleep = ms => new Promise(r => setTimeout(r, ms));
 const norm = s => String(s ?? "").normalize("NFC").toLowerCase().replace(/[\s\p{P}\p{S}]/gu, "");
-const https = u => { const s = String(u ?? "").replace(/^\/\//, "https://").replace(/^http:\/\//, "https://"); return /^https:\/\/([\w-]+\.)*yes24\.com\//.test(s) ? s : ""; };
+export const https = u => { const s = String(u ?? "").replace(/^\/\//, "https://").replace(/^http:\/\//, "https://"); return /^https:\/\/([\w-]+\.)*yes24\.com\//.test(s) ? s : ""; };
 
 export function pick(book, items) {
   if (book.isbn) {
@@ -19,21 +19,23 @@ export function pick(book, items) {
   return byAuthor.find(x => norm(x.title) === t) || byAuthor.find(x => norm(x.title).startsWith(t)) || null;
 }
 
-async function search(query) {
-  const url = `${API}/v1/goods/itemList?` + new URLSearchParams({ query, category: "BOOK", detail: "Y", pageSize: "20" });
+export async function api(path, params = {}) {
+  const url = `${API}/v1/${path}?` + new URLSearchParams(params);
   for (let n = 1; ; n++) {
     const res = await fetch(url, { headers: { "X-Api-Key": KEY } }).catch(e => ({ status: 0, error: e }));
-    if (res.status === 404) return [];
+    if (res.status === 404) return null;
     if (res.status === 200) {
       const body = await res.json();
       if (body.success === false) throw new Error(`예스24 응답 오류: ${body.errorCode ?? ""} ${body.message ?? ""}`);
-      return body.data?.items ?? [];
+      return body.data ?? null;
     }
     if (res.status === 401 || res.status === 403) throw new Error("예스24가 API 키를 받아 주지 않았습니다. 저장소의 YES24_API_KEY 값을 확인해 주세요.");
     if (n === 3) throw new Error(`예스24에 연결하지 못했습니다 (상태 ${res.status}).`);
     await sleep(1500 * n);
   }
 }
+
+export const search = async query => (await api("goods/itemList", { query, category: "BOOK", detail: "Y", pageSize: "20" }))?.items ?? [];
 
 export async function build() {
   const books = JSON.parse(await readFile("books.json", "utf8"));
