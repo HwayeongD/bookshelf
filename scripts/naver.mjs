@@ -99,7 +99,7 @@ export async function render(page, books, out) {
 
 // 위젯에 넣는 코드. 책과 상관없이 늘 같다.
 export function widgetCode() {
-  const code = `<a href="${SHELF}go/" target="_top"><img src="${SHELF}naver/widget.png" width="${W}" height="${HEIGHTS[0] + HEIGHTS[1]}" border="0" ismap="ismap" alt="나의 책장"></a><br><a href="${SHELF}" target="_top"><b>책장 전체 보기</b></a><br><a href="https://www.yes24.com" target="_blank">책등 이미지: 예스24</a>`;
+  const code = `<a href="${SHELF}go/" target="_top"><img src="${SHELF}naver/widget.png" width="${W}" height="${HEIGHTS[0] + HEIGHTS[1]}" border="0" ismap="ismap" alt="나의 책장"></a><div align="right"><a href="${SHELF}" target="_top"><b>책장 전체 보기</b></a><br><a href="https://www.yes24.com" target="_blank">책등 이미지: 예스24</a></div>`;
   if (Buffer.byteLength(code) > 2000) throw new Error("위젯 코드가 네이버 한도 2,000바이트를 넘습니다.");
   return code;
 }
