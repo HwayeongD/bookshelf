@@ -12,7 +12,7 @@ const server = createServer(async (q, s) => {
 await new Promise(r => server.once("listening", r));
 const browser = await chromium.launch({ channel: "chrome" });
 try {
-  const page = await browser.newPage({ viewport: { width: 800, height: 1000 }, deviceScaleFactor: 2, colorScheme: "light" });
+  const page = await browser.newPage({ viewport: { width: 800, height: 1000 }, deviceScaleFactor: 3, colorScheme: "light" });
   await page.goto(`http://127.0.0.1:${server.address().port}/?picture`);
   await page.waitForSelector("body[data-ready]", { timeout: 30000 });
   await page.evaluate(() => document.fonts.ready);

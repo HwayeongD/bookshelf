@@ -145,7 +145,8 @@ const side=u=>new Promise(ok=>{if(!u)return ok(null);const m=new Image(),t=setTi
 
 const len=s=>[...s].reduce((n,x)=>n+(x===" "?.38:1.06),0);
 const shape=async(b,i)=>{
- const y=b.yes24||{},img=y.side||"",r=await side(img);
+ const y=b.yes24||{},big3=(y.side||"").replace(/\/SIDE\/L$/,"/SIDE/XL"); // 큰 사진(세로 1200px)을 먼저 쓰고, 없으면 예스24가 알려 준 기본 사진을 쓴다
+ let img=big3,r=await side(img);if(!r&&y.side&&y.side!==big3){img=y.side;r=await side(img)}
  if(r){const h=Math.round(Math.min(228,Math.max(150,y.height||205))*PX);return{...b,img,h,w:Math.max(14,Math.round(h*r))}}
  const k=tones[b.kind]?b.kind:"문학",[c,ink]=tones[k][i%5],parts=b.spine||b.title.split(/\s*[,:]\s*|\s+-\s+/).slice(0,2);
  const h=Math.round((y.height?Math.min(228,Math.max(150,y.height)):[200,210,193,206,197][(i*3)%5])*PX);
