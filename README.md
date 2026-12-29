@@ -15,7 +15,7 @@
 - `review`: 독후감 주소. 책을 누르면 여기로 이동한다.
 
 ## 네이버에 넣기
-https://hwayeongd.github.io/bookshelf/naver/ 에서 위젯 코드와 고정글 그림을 받는다. 위젯은 최근 책부터 두 줄(최대 14권)을 보여 주고, 책이 바뀌면 저절로 바뀐다.
+https://hwayeongd.github.io/bookshelf/naver/ 에서 위젯 코드와 고정글 그림을 받는다. 위젯은 최근 책부터 두 줄을 보여 주고, 책이 바뀌면 저절로 바뀐다.
 
 ## 설정 (처음 한 번)
 - Settings → Secrets and variables → Actions 에 `YES24_API_KEY` 저장

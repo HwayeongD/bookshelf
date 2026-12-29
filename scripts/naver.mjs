@@ -1,12 +1,13 @@
 // _site/books.json 으로 네이버 블로그용 그림과 코드를 만들어 _site/naver/ 에 둔다.
-//   w/a0..a8, b0..b8.png : 위젯 책장 조각. 파일 이름과 개수가 늘 같아서 위젯 코드는 한 번만 넣으면 된다.
-//   r/1 .. r/14          : 조각을 누르면 거치는 주소. 책이 바뀌면 여기서 가리키는 독후감이 바뀐다.
-//   strips/01.png ...    : 고정글에 한 장씩 올리는 그림
+//   widget.png     : 위젯 책장 그림 한 장
+//   ../go/         : 그림을 누르면 거치는 페이지. 주소 뒤에 붙는 누른 위치(?x,y)를 보고 그 책의 독후감으로 보낸다.
+//                    그래서 책이 바뀌어도 위젯 코드는 그대로다. (네이버 위젯 코드는 2,000바이트까지)
+//   strips/01.png  : 고정글에 한 장씩 올리는 그림
 import { mkdir, writeFile, readFile, cp } from "node:fs/promises";
 import { chromium } from "playwright-core";
 
 const SHELF = "https://hwayeongd.github.io/bookshelf/";
-const W = 170, EDGE = 7, SLOTS = 7, K = 1, CAP = 12, CELL = 249, BOARD = 9;
+const W = 170, EDGE = 7, K = 1, CAP = 12, CELL = 249, BOARD = 9;
 const HEIGHTS = [CAP + CELL + BOARD, CELL + BOARD];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt() + ";");
 const web = u => /^https:\/\//.test(u ?? "") ? u : "";
@@ -37,7 +38,7 @@ function layout(books) {
   const rows = [[], []]; let n = 0, x = EDGE + 3;
   for (const [i, b] of books.entries()) {
     const h = Math.round(b.mm * K), w = Math.max(12, Math.round(h * b.ratio));
-    if (rows[n].length === SLOTS || x + w > W - EDGE - 3) { if (++n > 1) break; x = EDGE + 3; }
+    if (x + w > W - EDGE - 3) { if (++n > 1) break; x = EDGE + 3; }
     rows[n].push({ i, x, w, h }); x += w + 1;
   }
   return rows;
@@ -45,11 +46,11 @@ function layout(books) {
 
 export async function render(page, books, out) {
   await findSpines(page, books);
-  await mkdir(`${out}/w`, { recursive: true }); await mkdir(`${out}/strips`, { recursive: true });
+  await mkdir(`${out}/../go`, { recursive: true }); await mkdir(`${out}/strips`, { recursive: true });
 
-  const rows = layout(books), tops = [0, HEIGHTS[0]], cells = [CAP, HEIGHTS[0]];
+  const rows = layout(books), cells = [CAP, HEIGHTS[0]];
   const html = rows.map((r, n) => {
-    const y = cells[n], end = r.length ? r.at(-1).x + r.at(-1).w + 1 : EDGE + 3, start = end + SLOTS - r.length + 5, size = n ? 104 : 46;
+    const y = cells[n], end = r.length ? r.at(-1).x + r.at(-1).w + 1 : EDGE + 3, start = end + 6, size = n ? 104 : 46;
     const prop = start + size < W - EDGE - 2 ? `<div class="p" style="right:${n && !r.length ? 18 : "auto"}${n && !r.length ? "px" : ""};${n && !r.length ? "" : `left:${start}px;`}bottom:${HEIGHTS[0] + HEIGHTS[1] - y - CELL}px">${n ? basket : cat}</div>` : "";
     return `<div class="c" style="top:${y}px"></div><div class="b" style="top:${y + CELL}px"></div>${prop}` + r.map(q => {
       const b = books[q.i], t = y + CELL - q.h;
@@ -65,21 +66,13 @@ export async function render(page, books, out) {
 .m{position:absolute;height:16px;background:linear-gradient(90deg,#ee5a45,#d8412f)}.p{position:absolute}.p svg{display:block;filter:drop-shadow(4px 1px 3px rgb(30 12 0/.45))}</style><div id="w">${html}</div>`, { waitUntil: "load" });
   await page.evaluate(() => document.fonts.ready);
 
-  // 0: 왼쪽 틀, 1~7: 책(없으면 1px), 8: 나머지. 한 줄의 폭을 더하면 언제나 170
-  for (const [n, r] of rows.entries()) {
-    const cuts = [0, r[0]?.x ?? EDGE + 3];
-    for (let s = 0; s < SLOTS; s++) cuts.push(cuts.at(-1) + (r[s] ? r[s].w + 1 : 1));
-    cuts.push(W);
-    for (let s = 0; s < cuts.length - 1; s++) {
-      if (cuts[s + 1] <= cuts[s]) throw new Error("위젯 조각의 폭이 맞지 않습니다.");
-      await page.screenshot({ path: `${out}/w/${"ab"[n]}${s}.png`, clip: { x: cuts[s], y: tops[n], width: cuts[s + 1] - cuts[s], height: HEIGHTS[n] } });
-    }
-  }
-  for (let n = 0; n < 2; n++) for (let s = 0; s < SLOTS; s++) {
-    const q = rows[n][s], b = q && books[q.i], to = web(b?.review) || SHELF, dir = `${out}/r/${n * SLOTS + s + 1}`;
-    await mkdir(dir, { recursive: true });
-    await writeFile(`${dir}/index.html`, `<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=${esc(to)}"><title>${esc(b?.title || "나의 책장")}</title><script>location.replace(${JSON.stringify(to).replace(/</g, "\\u003c")})</script><a href="${esc(to)}">${esc(b?.title || "나의 책장")} 열기</a></html>`);
-  }
+  await page.locator("#w").screenshot({ path: `${out}/widget.png` });
+
+  // [왼쪽, 위, 오른쪽, 아래, 독후감 주소]. 독후감이 없는 책과 빈 곳은 책장으로 보낸다
+  const spots = rows.flatMap((r, n) => r.map(q => [q.x, cells[n] + CELL - q.h - 10, q.x + q.w + 1, cells[n] + CELL + 3, web(books[q.i].review)]));
+  await writeFile(`${out}/../go/index.html`, `<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>나의 책장</title><script>
+{const p=/^\\?(\\d+),(\\d+)/.exec(location.search),s=${JSON.stringify(spots).replace(/</g, "\\u003c")},b=p&&s.find(([l,t,r,m])=>+p[1]>=l&&+p[1]<r&&+p[2]>=t&&+p[2]<m);location.replace(b&&b[4]||"../")}
+</script><a href="../">책장 열기</a></html>`);
 
   // 고정글용 그림: 책마다 한 장
   const wood = "linear-gradient(#e6bf94 0 4px,#d2a273 4px calc(100% - 4px),#a87649 0)";
@@ -104,12 +97,11 @@ export async function render(page, books, out) {
   return { list, inWidget: rows.flat().length };
 }
 
-// 위젯에 넣는 코드. 책과 상관없이 늘 같다. 그림 사이가 벌어지지 않도록 한 줄로 쓴다.
+// 위젯에 넣는 코드. 책과 상관없이 늘 같다.
 export function widgetCode() {
-  const base = SHELF + "naver/", a = (href, inner) => `<a href="${href}" target="_top">${inner}</a>`;
-  const img = (n, s, alt) => `<img src="${base}w/${"ab"[n]}${s}.png" height="${HEIGHTS[n]}" border="0" align="top" alt="${alt}">`;
-  const row = n => img(n, 0, "") + Array.from({ length: SLOTS }, (_, s) => a(`${base}r/${n * SLOTS + s + 1}/`, img(n, s + 1, "최근 책"))).join("") + a(SHELF, img(n, SLOTS + 1, "책장"));
-  return `<table width="${W}" border="0" cellpadding="0" cellspacing="0"><tr><td nowrap>${row(0)}<br>${row(1)}</td></tr><tr><td align="center" height="34"><font size="2">${a(SHELF, "<b>책장 전체 보기</b>")}</font></td></tr><tr><td align="center"><font size="1"><a href="https://www.yes24.com" target="_blank">책등 이미지: 예스24</a></font></td></tr></table>`;
+  const code = `<a href="${SHELF}go/" target="_top"><img src="${SHELF}naver/widget.png" width="${W}" height="${HEIGHTS[0] + HEIGHTS[1]}" border="0" ismap="ismap" alt="나의 책장"></a><br><a href="${SHELF}" target="_top"><b>책장 전체 보기</b></a><br><a href="https://www.yes24.com" target="_blank">책등 이미지: 예스24</a>`;
+  if (Buffer.byteLength(code) > 2000) throw new Error("위젯 코드가 네이버 한도 2,000바이트를 넘습니다.");
+  return code;
 }
 
 async function main() {
